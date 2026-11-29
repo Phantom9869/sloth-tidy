@@ -429,6 +429,16 @@ def test_cli_rejects_non_finite_every(tmp_path):
             main([str(tmp_path), "--watch", "--every", value, "--no-model"])
 
 
+def test_watch_returns_130_on_keyboard_interrupt(tmp_path, capsys, monkeypatch):
+    # Watch used to swallow Ctrl-C and exit 0, which looks like a clean stop.
+    def raise_interrupt(_seconds):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sloth_tidy.cli.time.sleep", raise_interrupt)
+    assert main([str(tmp_path), "--watch", "--every", "1", "--no-model", "--min-age", "0"]) == 130
+    assert "Back to sleep" in capsys.readouterr().out
+
+
 def test_cli_rejects_negative_min_age(tmp_path):
     with pytest.raises(SystemExit):
         main([str(tmp_path), "--min-age", "-5", "--no-model"])

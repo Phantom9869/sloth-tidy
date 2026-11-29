@@ -141,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(a.every)
     except KeyboardInterrupt:
         print("\nBack to sleep.")
+        return 130
     return 0
 
 
