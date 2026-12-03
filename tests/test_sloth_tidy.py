@@ -686,3 +686,11 @@ def test_undo_refuses_symlink_loop_without_crashing(tmp_path):
     with pytest.raises(UndoError, match="outside"):
         undo(tmp_path)
     assert bad.is_file()
+
+
+def test_undo_cli_rejects_a_file(tmp_path):
+    target = tmp_path / "not-a-folder.txt"
+    target.write_text("x")
+    with pytest.raises(SystemExit) as exc:
+        main(["undo", str(target)])
+    assert exc.value.code == 2

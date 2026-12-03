@@ -90,8 +90,11 @@ def main(argv: list[str] | None = None) -> int:
         p = argparse.ArgumentParser(prog="sloth-tidy undo")
         p.add_argument("folder", type=Path)
         a = p.parse_args(argv[1:])
+        folder = a.folder.expanduser().resolve()
+        if not folder.is_dir():
+            p.error(f"{folder} is not a folder")
         try:
-            restored, skipped, log = undo(a.folder.resolve())
+            restored, skipped, log = undo(folder)
         except UndoError as exc:
             print(f"Can't undo: {exc}")
             return 1
